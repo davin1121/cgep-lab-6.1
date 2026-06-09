@@ -1,0 +1,106 @@
+{
+  "component-definition": {
+    "uuid": "ec6a777e-b806-4a7f-bcfb-0fd1d7efb091",
+    "metadata": {
+      "title": "compliant-s3 module v1",
+      "last-modified": "2026-06-09T08:02:20.244573-07:00",
+      "version": "1.0.0",
+      "oscal-version": "1.2.1",
+      "parties": [
+        {
+          "uuid": "a37fd05f-68f3-4ca9-b6fa-c81363e252bf",
+          "type": "organization",
+          "name": "cgep-labs"
+        }
+      ]
+    },
+    "components": [
+      {
+        "uuid": "103fe2f3-8059-4633-a27c-8a7c0f621069",
+        "type": "software",
+        "title": "compliant-s3",
+        "description": "Reusable Terraform pattern for an AWS S3 primary bucket plus a dedicated access-log bucket. Hardcodes server-side encryption, versioning, public access block, access logging, and required compliance tags.",
+        "purpose": "Provide a compliant-by-default S3 primitive that any team can adopt with three lines of consumer Terraform.",
+        "responsible-roles": [
+          {
+            "role-id": "provider",
+            "party-uuids": ["a37fd05f-68f3-4ca9-b6fa-c81363e252bf"]
+          }
+        ],
+        "control-implementations": [
+          {
+            "uuid": "00473f43-8e6e-4ede-b687-e0a396526ae8",
+            "source": "https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_catalog.json",
+            "description": "Implementation of NIST 800-53 Rev 5 controls satisfied by the compliant-s3 Terraform module.",
+            "implemented-requirements": [
+              {
+                "uuid": "e90b05f0-d532-467a-8f0f-c815279bf4a1",
+                "control-id": "sc-28",
+                "description": "AES-256 server-side encryption is enforced via aws_s3_bucket_server_side_encryption_configuration. Hardcoded in the module; consumers cannot override or remove it.",
+                "props": [
+                  { "name": "implementation-status", "ns": "https://oscal.io/ns/implementation-status", "value": "implemented" },
+                  { "name": "terraform-resource", "ns": "https://cgep-labs.io/ns/terraform", "value": "aws_s3_bucket_server_side_encryption_configuration.primary" }
+                ],
+                "links": [
+                  {
+                    "rel": "evidence",
+                    "href": "s3://cgep-lab-grc-evidence-vault-2f8fc261/runs/27097937427/evidence-27097937427-cd766b6fc49794ee7814fb929a91327ff877c6dc.tar.gz",
+                    "text": "Signed pipeline bundle containing terraform plan.json showing encryption configuration present."
+                  }
+                ]
+              },
+              {
+                "uuid": "6e3abfcd-b1e6-4a36-8d70-6df05e353c99",
+                "control-id": "ac-3",
+                "description": "aws_s3_bucket_public_access_block forces all four flags to true: block_public_acls, block_public_policy, ignore_public_acls, restrict_public_buckets. No principal can make the bucket publicly accessible.",
+                "props": [
+                  { "name": "implementation-status", "ns": "https://oscal.io/ns/implementation-status", "value": "implemented" },
+                  { "name": "terraform-resource", "ns": "https://cgep-labs.io/ns/terraform", "value": "aws_s3_bucket_public_access_block.primary" }
+                ],
+                "links": [
+                  {
+                    "rel": "evidence",
+                    "href": "s3://cgep-lab-grc-evidence-vault-2f8fc261/runs/27097937427/evidence-27097937427-cd766b6fc49794ee7814fb929a91327ff877c6dc.tar.gz",
+                    "text": "Signed pipeline bundle containing conftest results showing AC-3 passed."
+                  }
+                ]
+              },
+              {
+                "uuid": "b03cbaca-c0ad-4da3-9c6a-b85d6cc03289",
+                "control-id": "au-3",
+                "description": "Access logging is enabled on the primary bucket via aws_s3_bucket_logging, routing request records to a dedicated log bucket. Every read and write to the primary bucket produces an audit record.",
+                "props": [
+                  { "name": "implementation-status", "ns": "https://oscal.io/ns/implementation-status", "value": "implemented" },
+                  { "name": "terraform-resource", "ns": "https://cgep-labs.io/ns/terraform", "value": "aws_s3_bucket_logging.primary" }
+                ],
+                "links": [
+                  {
+                    "rel": "evidence",
+                    "href": "s3://cgep-lab-grc-evidence-vault-2f8fc261/runs/27097937427/evidence-27097937427-cd766b6fc49794ee7814fb929a91327ff877c6dc.tar.gz",
+                    "text": "Signed pipeline bundle containing terraform plan.json showing logging configuration present."
+                  }
+                ]
+              },
+              {
+                "uuid": "2285a674-b688-4c2b-9236-d1ed7db93566",
+                "control-id": "cm-6",
+                "description": "Required compliance tags (Environment, ManagedBy, Owner, Project) are enforced via the tags_all attribute on all resources. The module does not expose these as overridable variables.",
+                "props": [
+                  { "name": "implementation-status", "ns": "https://oscal.io/ns/implementation-status", "value": "implemented" },
+                  { "name": "terraform-resource", "ns": "https://cgep-labs.io/ns/terraform", "value": "aws_s3_bucket.primary" }
+                ],
+                "links": [
+                  {
+                    "rel": "evidence",
+                    "href": "s3://cgep-lab-grc-evidence-vault-2f8fc261/runs/27097937427/evidence-27097937427-cd766b6fc49794ee7814fb929a91327ff877c6dc.tar.gz",
+                    "text": "Signed pipeline bundle containing conftest results showing CM-6 passed."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
